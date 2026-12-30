@@ -80,10 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let threads = Self.performanceCores()
             let envBeam = UInt32(ProcessInfo.processInfo.environment["TINYDICTATE_BEAM"] ?? "")
-            let t = Transcriber(modelPath: dir.appendingPathComponent("model.tzf").path,
-                                vadPath: dir.appendingPathComponent("silero_vad.onnx").path,
-                                paraPath: dir.appendingPathComponent("tinypar.tpar").path,
-                                threads: threads, beam: envBeam ?? 16)
+            let t = Transcriber(modelDir: dir, threads: threads, beam: envBeam ?? 16)
             let langs = t.languages
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
@@ -506,7 +503,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         preparingApple = true
         Task { @MainActor in
             defer { preparingApple = false }
-            let title = Locale.current.localizedString(forLanguageCode: language) ?? language
+            let title = Locale.current.localizedString(forIdentifier: language) ?? language
             if await AppleSpeech.installed(language) == nil {
                 guard let locale = await AppleSpeech.downloadable(language) else {
                     self.alert("Apple Speech is unavailable for \(title) on this Mac. Choose another language in Settings or use TinyASR.")
@@ -533,7 +530,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func populateLanguages(_ langs: [String]) {
         languageMenu.removeAllItems()
         for code in langs {
-            let item = NSMenuItem(title: Locale.current.localizedString(forLanguageCode: code) ?? code, action: #selector(selectLanguage(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: Locale.current.localizedString(forIdentifier: code) ?? code, action: #selector(selectLanguage(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = code
             item.state = (code == lang) ? .on : .off
@@ -845,10 +842,7 @@ private func runSelfTest(path: String, lang: String) {
     var beam: UInt32 = 16
     if let i = CommandLine.arguments.firstIndex(of: "--beam"), i + 1 < args.count,
        let b = UInt32(args[i + 1]) { beam = b }
-    let t = Transcriber(modelPath: dir.appendingPathComponent("model.tzf").path,
-                        vadPath: dir.appendingPathComponent("silero_vad.onnx").path,
-                        paraPath: dir.appendingPathComponent("tinypar.tpar").path,
-                        threads: 4, beam: beam)
+    let t = Transcriber(modelDir: dir, threads: 4, beam: beam)
     fputs("languages: \(t.languages)\n", stderr)
     guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else {
         fputs("cannot read \(path)\n", stderr)
@@ -915,6 +909,14 @@ if args.count >= 2 && args[1] == "--jointest" {
     print(c.join(revision: 0, next: ", then continue") ?? "<nil>")
     c.record(revision: 0, inserted: "hello")
     print(c.join(revision: 0, next: " world") ?? "<nil>")
+    // Arabic punctuation: a space after it, a capital for English that follows "؟", none before "،".
+    c.record(revision: 0, inserted: "عامل إيه؟")
+    precondition(c.join(revision: 0, next: "أنا كويس") == " أنا كويس")
+    precondition(c.join(revision: 0, next: "and you") == " And you")
+    precondition(c.join(revision: 0, next: "، تمام") == "، تمام")
+    precondition(SmartSpacing.needsLeadingSpace(previous: "؟", text: "أنا"))
+    precondition(SmartSpacing.needsLeadingSpace(previous: "ة", text: "hello"))
+    precondition(!SmartSpacing.needsLeadingSpace(previous: "ة", text: "؟"))
     exit(0)
 }
 if args.count >= 3 && args[1] == "--selftest" {

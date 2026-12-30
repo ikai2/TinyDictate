@@ -60,10 +60,7 @@ func runBench(_ args: [String]) -> Never {
     let modelDir = executable.deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent("Resources/models")
     let threads = UInt32(max(1, min(4, ProcessInfo.processInfo.activeProcessorCount)))
-    let transcriber = Transcriber(modelPath: modelDir.appendingPathComponent("model.tzf").path,
-                                  vadPath: modelDir.appendingPathComponent("silero_vad.onnx").path,
-                                  paraPath: modelDir.appendingPathComponent("tinypar.tpar").path,
-                                  threads: threads, beam: beam)
+    let transcriber = Transcriber(modelDir: modelDir, threads: threads, beam: beam)
     let languages = transcriber.languages
     guard languages.contains("en") else {
         fputs("benchmark: the bundled model has no English language (\(languages))\n", stderr)
@@ -468,11 +465,7 @@ private func normalizeCharacters(_ text: String, language: String) -> String {
 private enum NumberSpelling {
     static func formatter(for language: String) -> NumberFormatter {
         let f = NumberFormatter()
-        switch language {
-        case "ru": f.locale = Locale(identifier: "ru_RU")
-        case "uk": f.locale = Locale(identifier: "uk_UA")
-        default: f.locale = Locale(identifier: "en_US")
-        }
+        f.locale = Locale(identifier: language == "ar-EG" ? "ar_EG" : "en_US")
         f.numberStyle = .spellOut
         return f
     }

@@ -8,7 +8,7 @@ let file = "TinyDictate-\(version).dmg"
 let feed = try XMLDocument(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let enclosure = try feed.nodes(forXPath: "//item/enclosure").first as! XMLElement
 func attribute(_ name: String) -> String { enclosure.attribute(forName: name)!.stringValue! }
-let url = "https://github.com/caliperdynamics/TinyDictate/releases/download/v\(version)/\(file)"
+let url = "https://github.com/ikai2/TinyDictate/releases/download/v\(version)/\(file)"
 let data = try Data(contentsOf: URL(fileURLWithPath: "dist/\(file)"))
 let key = try Curve25519.Signing.PublicKey(rawRepresentation: Data(base64Encoded: info["SUPublicEDKey"] as! String)!)
 let signature = Data(base64Encoded: attribute("sparkle:edSignature"))!

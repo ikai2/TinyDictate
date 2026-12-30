@@ -36,8 +36,7 @@ Verify that the installed executable matches the build and that the app is runni
 ## Build
 
 ```sh
-./build.sh                 # builds build/TinyDictate.app using model en-ru-uk
-MODEL=en-es-it-pt ./build.sh   # optional: pick another model pack from tinyasr/models/
+./build.sh                 # builds build/TinyDictate.app with the English and Egyptian Arabic models
 ```
 
 `build.sh`:
@@ -46,7 +45,7 @@ MODEL=en-es-it-pt ./build.sh   # optional: pick another model pack from tinyasr/
    (`-import-objc-header`), linking `libtinyasr.a` and the AppKit/AVFoundation/ApplicationServices/CoreGraphics
    frameworks.
 2. Copies `Resources/Info.plist`, `AppIcon.icns`, `Mark.svg`, and the cue WAVs into the bundle.
-3. Decompresses the model pack (`models/<MODEL>.tzf.gz` → `Resources/models/model.tzf`), `silero_vad.onnx.gz`, and
+3. Decompresses the model packs (`en-ru-uk.tzf.gz` → `Resources/models/en.tzf`, `ar.tzf.gz` → `ar.tzf`), `silero_vad.onnx.gz`, and
    `tinypar.tpar.gz` into the bundle.
 4. Signs the app: first Apple Development identity from `security find-identity -v -p codesigning`, overridable
    with `SIGN_IDENTITY`; falls back to ad-hoc signing with a warning.
@@ -110,7 +109,7 @@ Package a distributable DMG (runs `build.sh`, stages the app with an Application
   `tinyasr_set_threads`, `tinyasr_file_new/push/finish/next/free`, `tinyasr_file_set_context` for context biasing
   (focused window title + up to 500 characters before the caret), beam width 16 (`TINYDICTATE_BEAM` overrides),
   plus 0.3 s leading and 0.6 s trailing silence padding.
-  Recognises one language at a time.
+  Loads one pack per language (`packs`: `en`, `ar-EG`) and recognises one language at a time.
 - `Sources/Continuation.swift` — sentence join across back-to-back dictations (space + capitalisation rules) and
   `SmartSpacing` (space after the caret's previous character).
 - `Sources/CaretSpacing.swift` — Accessibility helpers (`charBeforeCaret`, `focusedWindowTitle`,
@@ -135,9 +134,8 @@ Package a distributable DMG (runs `build.sh`, stages the app with an Application
 - **Signing and permissions:** ad-hoc signing yields a cdhash-only designated requirement, so macOS resets the
   permission on every rebuild. Sign with a stable identity to keep grants; the app is already signed this way in
   `build.sh` when an identity exists.
-- **Models:** to support another language, pick a different `MODEL=` pack from `tinyasr/models/` (or copy an
-  uncompressed `.tzf`/`.onnx`/`.tpar` into `build/TinyDictate.app/Contents/Resources/models/` manually) and list
-  the model's language codes in the menu via `tinyasr_lang_*`.
+- **Models:** this fork offers only `en` and `ar-EG`, listed in `Transcriber.packs`. The packs contain other languages;
+  do not expose them through `tinyasr_lang_*`.
 - **Model files must be uncompressed** when loaded (`tinyasr_load_file` streams the raw `.tzf`).
 - **Licence:** Tiny Dictate and tinyasr are GPL-3.0-or-later (tinyasr also has an app-store exception). Keep the
   `LICENSE`, `LICENSES/` and `THIRD_PARTY_NOTICES.md` files with the source and any binary you distribute, and

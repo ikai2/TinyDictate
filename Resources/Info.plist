@@ -19,7 +19,7 @@
     <key>CFBundleVersion</key>
     <string>6</string>
     <key>SUFeedURL</key>
-    <string>https://github.com/caliperdynamics/TinyDictate/releases/latest/download/tinydictate-appcast.xml</string>
+    <string>https://github.com/ikai2/TinyDictate/releases/latest/download/tinydictate-appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>RQo/5i4MNpJI6/CBj5fMP7xBw7qJPM8AqZvOuQvocMI=</string>
     <key>SUEnableAutomaticChecks</key>

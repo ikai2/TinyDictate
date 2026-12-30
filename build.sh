@@ -1,12 +1,10 @@
 #!/bin/sh
 # Build TinyDictate.app, linking the static tinyasr library.
 #   TINYASR=/path/to/tinyasr   (default: ../tinyasr)
-#   MODEL=en-ru-uk             model file stem in tinyasr/models
 set -eu
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 TINYASR="${TINYASR:-$ROOT/../tinyasr}"
-MODEL="${MODEL:-en-ru-uk}"
 APP="$ROOT/build/TinyDictate.app"
 RES="$APP/Contents/Resources"
 
@@ -32,7 +30,7 @@ xcrun swiftc -O -swift-version 5 -target arm64-apple-macosx15.0 \
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 if [ -n "${LOCAL_BUNDLE_ID:-}" ]; then
   if [ "$LOCAL_BUNDLE_ID" != "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" ]; then
-    plutil -replace SUFeedURL -string 'https://github.com/caliperdynamics/TinyDictate/releases/latest/download/appcast.xml' "$APP/Contents/Info.plist"
+    plutil -replace SUFeedURL -string 'https://github.com/ikai2/TinyDictate/releases/latest/download/appcast.xml' "$APP/Contents/Info.plist"
   fi
   plutil -replace CFBundleIdentifier -string "$LOCAL_BUNDLE_ID" "$APP/Contents/Info.plist"
 fi
@@ -45,7 +43,9 @@ cp "$SDK/LICENSE" "$RES/Licenses/Sparkle.txt"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$RES/Licenses/"
 cp "$ROOT"/LICENSES/* "$RES/Licenses/"
 
-gzip -dc "$TINYASR/models/$MODEL.tzf.gz" > "$RES/models/model.tzf"
+# tinyasr has no English-only pack; the app exposes only "en" and "ar-EG" (Sources/Transcriber.swift).
+gzip -dc "$TINYASR/models/en-ru-uk.tzf.gz" > "$RES/models/en.tzf"
+gzip -dc "$TINYASR/models/ar.tzf.gz" > "$RES/models/ar.tzf"
 gzip -dc "$TINYASR/models/silero_vad.onnx.gz" > "$RES/models/silero_vad.onnx"
 gzip -dc "$TINYASR/models/tinypar.tpar.gz" > "$RES/models/tinypar.tpar"
 
@@ -56,4 +56,4 @@ if [ -z "$IDENTITY" ]; then
 fi
 # codesign takes its identifier from the built Info.plist.
 codesign --force --sign "$IDENTITY" "$APP"
-echo "Built $APP (model: $MODEL)"
+echo "Built $APP"

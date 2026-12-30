@@ -5,7 +5,7 @@ let defaults = UserDefaults(suiteName: suite)!
 defer { defaults.removePersistentDomain(forName: suite) }
 precondition(SpeechModel.selected(for: "en", defaults: defaults) == .tiny)
 SpeechModel.apple.save(for: "en", defaults: defaults)
-precondition(SpeechModel.selected(for: "uk", defaults: defaults) == .tiny)
+precondition(SpeechModel.selected(for: "ar-EG", defaults: defaults) == .tiny)
 let audio = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let samples = audio.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
 let tiny = await SpeechModel.tiny.recognize(samples, language: "en", terms: []) { "tiny" }

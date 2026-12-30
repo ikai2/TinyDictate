@@ -206,7 +206,7 @@ func testManualTerms() throws {
     try vocabulary.addManual("C++")
     let restored = Vocabulary(defaults: defaults, capacity: 32)
     check(restored.active.sorted() == ["C++", "Caliper Dynamics", "SwiftUI"], "manual terms stay active")
-    check(restored.hints(for: "uk") == restored.active, "manual hints across languages")
+    check(restored.hints(for: "ar-EG") == restored.active, "manual hints across languages")
     for input in ["   ", "!!!", String(repeating: "x", count: 41), "a\u{0}b"] {
         do { try restored.addManual(input); fatalError("invalid term") }
         catch Vocabulary.AddError.invalid {}

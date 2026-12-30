@@ -1,12 +1,12 @@
 # Third-party notices
 
 Tiny Dictate is licensed under the GNU General Public License, version 3 or later (see `LICENSE`).
-Its corresponding source code is this repository: https://github.com/caliperdynamics/TinyDictate
+Its corresponding source code is this repository: https://github.com/ikai2/TinyDictate
 
 ## tinyasr
 
 Tiny Dictate links [tinyasr](https://github.com/dkaraush/tinyasr) statically and bundles its model files
-(`model.tzf` from `en-ru-uk`, `tinypar.tpar`).
+(`en.tzf` from `en-ru-uk`, `ar.tzf` from `ar`, `tinypar.tpar`).
 
 - License: GNU GPL v3.0 or later (`LICENSE`), with an additional permission for app-store distribution
   (`LICENSES/tinyasr-LICENSE-EXCEPTION.md`).

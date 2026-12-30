@@ -6,7 +6,9 @@ A tiny macOS menu-bar dictation app powered by [tinyasr](https://github.com/dkar
 speak, release — the audio is transcribed on-device and the text is pasted where your cursor is. No account, no
 cloud, no audio leaves your Mac.
 
-Maintained by [@caliperdynamics](https://github.com/caliperdynamics).
+This is a fork of [caliperdynamics/TinyDictate](https://github.com/caliperdynamics/TinyDictate) that recognizes only
+**English** and **Egyptian Arabic**. Switch between them in **Settings → Language**. It has no releases yet:
+[build it from source](#build-from-source-developers).
 
 ## Install (download)
 
@@ -201,7 +203,8 @@ entry in System Settings › Privacy & Security.
   apps ends the continuation.
 - 16 kHz mono capture with `AVAudioEngine` + `AVAudioConverter`; pastes through the clipboard + ⌘V and restores the
   previous clipboard afterwards.
-- Default model: `en-ru-uk` (English, Russian, Ukrainian, ~32 MiB). Other tinyasr packs can be built in.
+- Two bundled tinyasr packs: `en-ru-uk` for English (there is no English-only pack; Russian and Ukrainian are not
+  exposed) and `ar` for Egyptian Arabic (`ar-EG`, which also accepts English words). Apple Speech has no Arabic.
 
 ## Build from source (developers)
 
@@ -224,13 +227,12 @@ Build and run:
 
 ```sh
 ./build.sh                              # -> build/TinyDictate.app
-# optional: MODEL=en-es-it-pt ./build.sh
 cp -R build/TinyDictate.app /Applications/
 open /Applications/TinyDictate.app
 ```
 
-`build.sh` compiles `Sources/*.swift`, links `libtinyasr.a`, copies the icon and sound cues, decompresses the chosen
-model plus Silero VAD and `tinypar` into `build/TinyDictate.app/Contents/Resources/models/`, and signs the bundle.
+`build.sh` compiles `Sources/*.swift`, links `libtinyasr.a`, copies the icon and sound cues, decompresses the
+English and Arabic models plus Silero VAD and `tinypar` into `build/TinyDictate.app/Contents/Resources/models/`, and signs the bundle.
 Set `TINYASR=/path/to/tinyasr` if the checkout is elsewhere. It signs with the first available Apple Development
 identity (`SIGN_IDENTITY` overrides it); using the same identity keeps macOS permission grants across rebuilds.
 Without any identity it falls back to ad-hoc signing, and you may need to re-grant permissions after each build.
@@ -264,6 +266,8 @@ apps and an ephemeral signing key on localhost.
 2. Run `./package.sh`, then `scripts/appcast.sh` on the signing Mac. The latter uses
    the Sparkle private key in the login Keychain under account `com.caliperdynamics.TinyDictate`.
    Keep a secure backup of this key. Never commit it or replace it on a routine release.
+   `SUPublicEDKey` in `Resources/Info.plist` is still upstream's: before this fork's first release, run Sparkle's
+   `generate_keys --account com.caliperdynamics.TinyDictate` and put your own public key there.
 3. Verify the final assets together with `xcrun swift scripts/VerifyUpdate.swift dist/tinydictate-appcast.xml`.
    Regenerate the feed if the DMG changes.
 4. Publish the corresponding source and both assets in the same stable GitHub release
@@ -294,6 +298,8 @@ To benchmark your own recordings, pass a JSON manifest whose paths are relative 
     "contextTitle": "optional window title", "contextText": "optional document text" }
 ]
 ```
+
+Add `"language": "ar-EG"` to an entry for Egyptian Arabic; the default is `en`.
 
 ```sh
 build/TinyDictate.app/Contents/MacOS/TinyDictate --bench path/to/manifest.json --verbose
